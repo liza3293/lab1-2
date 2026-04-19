@@ -16,7 +16,8 @@ data class Food(
     val price: Double,
     val description: String,
     val rating: Double,
-    val createdAt: Date = Date()
+    val createdAt: Date = Date(),
+    val syncStatus: String = "synced"
 )
 
 /** Тестові дані */
@@ -25,6 +26,6 @@ object MockData {
         Food(1, "Чізбургер", 150.0, "Сир та яловичина", 4.8),
         Food(2, "Піца", 220.0, "Моцарела та томати", 4.9),
         Food(3, "Кола", 45.0, "Напій 0.5л", 4.5),
-        Food(1, "ЧІЗБУРГЕР 999", 999.0, "TEST", 1.0)
+        Food(4, "ЧІЗБУРГЕР 999", 999.0, "TEST", 1.0)
     )
 }

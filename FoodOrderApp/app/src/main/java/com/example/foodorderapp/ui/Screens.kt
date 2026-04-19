@@ -9,26 +9,48 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import com.example.foodorderapp.data.FoodStorage
+import com.example.foodorderapp.data.FoodRepository
+import kotlinx.coroutines.launch
 
 @Composable
 fun FoodListScreen(onItemClick: (Int) -> Unit) {
     val context = LocalContext.current
-    val foods = FoodStorage(context).getFoods()
+    val repo = FoodRepository(context)
+    val foods = repo.getFoods()
 
     Scaffold(
         topBar = { Text("Меню", modifier = Modifier.padding(16.dp)) }
     ) { padding ->
-        LazyColumn(modifier = Modifier.padding(padding)) {
-            items(foods) { food ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp)
-                        .clickable { onItemClick(food.id) }
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(food.title)
-                        Text("${food.price} грн")
+
+        Column(modifier = Modifier.padding(padding)) {
+
+            // 🔥 КНОПКА ОНОВЛЕННЯ
+            Button(
+                onClick = {
+                    kotlinx.coroutines.GlobalScope.launch {
+                        repo.refreshFoods()
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp)
+            ) {
+                Text("Оновити з сервера")
+            }
+
+            // 🔽 СПИСОК
+            LazyColumn {
+                items(foods) { food ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp)
+                            .clickable { onItemClick(food.id) }
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(food.title)
+                            Text("${food.price} грн")
+                        }
                     }
                 }
             }
@@ -39,7 +61,8 @@ fun FoodListScreen(onItemClick: (Int) -> Unit) {
 @Composable
 fun FoodDetailScreen(foodId: Int?, onBack: () -> Unit) {
     val context = LocalContext.current
-    val food = FoodStorage(context).getFoodById(foodId ?: -1)
+    val repo = FoodRepository(context)
+    val food = repo.getFoodById(foodId ?: -1)
 
     Column(modifier = Modifier.padding(16.dp)) {
         Button(onClick = onBack) {
